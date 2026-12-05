@@ -11,14 +11,18 @@ landmarks used purely as illustrative reference points.
 Deterministic and stateless: no I/O, no network calls, no environment-
 variable reads, no hidden global state.
 """
+from __future__ import annotations
+
 import logging
 from concurrent.futures import ThreadPoolExecutor
 from functools import wraps
 from math import asin, cos, isfinite, radians, sin, sqrt
-from typing import Optional, Tuple, Union
+from typing import TYPE_CHECKING, Optional, Tuple, Union
 
 import numpy as np
-import pandas as pd
+
+if TYPE_CHECKING:  # annotations only: pandas is imported inside the four DataFrame helpers, so the rest works without it
+    import pandas as pd
 
 from aei_geo_features.errors import (
     GeoFeatureError,
@@ -44,6 +48,18 @@ REFERENCE_LANDMARKS = {
     "EIFFEL_TOWER": (48.8584, 2.2945),
     "STATUE_OF_LIBERTY": (40.6892, -74.0445),
 }
+
+
+def _require_pandas(function_name: str):
+    """pandas, imported when a DataFrame helper is called (0.1.6). The distance and coordinate functions never need it."""
+    try:
+        import pandas as pd
+    except ImportError as exc:
+        raise ImportError(
+            f"aei_geo_features.{function_name}() requires pandas, which is not installed. Install it with 'pip install pandas'. "
+            "haversine_distance and validate_coordinate do not need pandas."
+        ) from exc
+    return pd
 
 
 def _coarse(value) -> str:
@@ -135,6 +151,7 @@ def add_distance_to_landmark(
 ) -> pd.DataFrame:
     """Adds a distance-to-landmark column. `landmark` is either a name from
     REFERENCE_LANDMARKS (example points only) or an explicit (lat, lon)."""
+    pd = _require_pandas("add_distance_to_landmark")
     if not isinstance(df, pd.DataFrame):
         raise TypeError("Input 'df' must be a pandas DataFrame.")
 
@@ -204,6 +221,7 @@ def add_location_jitter(
 ) -> pd.DataFrame:
     """Distance between each row and the previous one (0.0 for the first
     row). Sorted by `time_col` first if given."""
+    pd = _require_pandas("add_location_jitter")
     if not all(col in df.columns for col in (lat_col, lon_col)):
         raise MissingColumnError(
             "Required 'latitude' or 'longitude' columns missing for jitter calculation.",
@@ -243,6 +261,7 @@ def add_location_jitter(
 
 def normalize_coordinates(df: pd.DataFrame, lat_col: str = "latitude", lon_col: str = "longitude") -> pd.DataFrame:
     """Clips latitude to [-90, 90] and wraps longitude into [-180, 180]."""
+    pd = _require_pandas("normalize_coordinates")
     if not all(col in df.columns for col in (lat_col, lon_col)):
         raise MissingColumnError(
             "Required 'latitude' or 'longitude' columns missing for normalization.",
@@ -259,6 +278,7 @@ def normalize_coordinates(df: pd.DataFrame, lat_col: str = "latitude", lon_col: 
 
 def validate_dataframe(df: pd.DataFrame, lat_col: str = "latitude", lon_col: str = "longitude") -> bool:
     """Raises if required columns are missing, non-numeric, or out of range; returns True otherwise."""
+    pd = _require_pandas("validate_dataframe")
     if not isinstance(df, pd.DataFrame):
         raise TypeError("Input 'df' must be a pandas DataFrame.")
 
