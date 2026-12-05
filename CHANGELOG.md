@@ -5,8 +5,15 @@ published on PyPI: https://pypi.org/project/aei-geo-features/
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-12-04
+
 No API or result changes.
 
+- pandas is imported only when one of the four DataFrame helpers is called (`add_distance_to_landmark`, `add_location_jitter`,
+  `normalize_coordinates`, `validate_dataframe`), not when the package is imported. `haversine_distance`, `validate_coordinate` and the
+  constants work in a Python without pandas (for example QGIS on Linux or an OSGeo4W network install). Called without pandas, a helper
+  raises `ImportError` naming pandas and how to install it. pandas stays a declared dependency, so `pip install` is unchanged.
+  `tests/test_without_pandas.py` checks this in an interpreter where pandas cannot be imported.
 - Logging: warnings give the row label (the site id when the DataFrame is indexed by site) and coordinates rounded to 2 decimals (about 1 km), never full-precision coordinates; a custom landmark is logged as "custom landmark". Return values unchanged.
 - README: the limits section is now a "Scope" section; all caveats and non-claims are kept.
 

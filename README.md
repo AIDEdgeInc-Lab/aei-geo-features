@@ -124,8 +124,10 @@ future major version if there is real external demand.
 
 ## Dependencies
 
-Runtime: `pandas`, `numpy`. Nothing else. See `CHANGELOG.md` for the full
-dependency and license audit.
+Runtime: `pandas`, `numpy`. Nothing else. Since 0.1.6 pandas is imported only
+when a DataFrame helper is called: `haversine_distance`, `validate_coordinate`
+and the constants also work in a Python without pandas. See `CHANGELOG.md` for
+the full dependency and license audit.
 
 ## Security
 
